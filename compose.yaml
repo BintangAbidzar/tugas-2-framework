@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: sdm19_db
+    environment:
+      POSTGRES_DB: sdm19_db
+      POSTGRES_USER: sdm19_user
+      POSTGRES_PASSWORD: sdm19_secure_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sdm19_user -d sdm19_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sdm19_api
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    volumes:
+      - media_volume:/app/media
+    environment:
+      - SECRET_KEY=django-insecure-docker-production-secret-key-change-me
+      - DEBUG=False
+      - ALLOWED_HOSTS=localhost,127.0.0.1,api
+      - CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://localhost:3000
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+      - DATABASE_URL=postgres://sdm19_user:sdm19_secure_password@db:5432/sdm19_db
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api/
+    container_name: sdm19_web
+    ports:
+      - "3000:80"
+    volumes:
+      - media_volume:/app/media:ro
+    depends_on:
+      - api
+    restart: always
+
+volumes:
+  postgres_data:
+  media_volume:

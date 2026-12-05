@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv init *)",
+      "Bash(uv sync *)",
+      "Bash(uv run *)",
+      "Bash(uv --directory backend run django-admin startproject core .)",
+      "Bash(uv --directory backend run python manage.py startapp api)",
+      "Bash(uv --directory \"D:/website-sdm19-kemlayan/backend\" run django-admin startproject core .)",
+      "Bash(uv --directory \"D:/website-sdm19-kemlayan/backend\" run python manage.py startapp api)",
+      "Bash(uv --directory \"D:/website-sdm19-kemlayan/backend\" run python manage.py makemigrations)",
+      "Bash(uv --directory \"D:/website-sdm19-kemlayan/backend\" run python manage.py migrate)",
+      "Bash(uv --directory \"D:/website-sdm19-kemlayan/backend\" run python manage.py check)",
+      "Bash(uv --directory \"D:/website-sdm19-kemlayan/backend\" run python manage.py test)",
+      "Bash(uv --directory \"D:/website-sdm19-kemlayan/backend\" run python manage.py spectacular --validate)",
+      "Bash(uv *)",
+      "Bash(powershell *)",
+      "Bash(npm create *)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(.venv/Scripts/python manage.py test)",
+      "Bash(python -m venv backend/.venv)",
+      "Bash(.venv/Scripts/python -m pip install -e .)",
+      "Bash(python -m pytest backend/api/tests.py)",
+      "Bash(python backend/manage.py test)",
+      "Bash(python -m uv run python backend/manage.py test)",
+      "Bash(npm ci *)",
+      "Bash(docker compose build *)",
+      "Bash(npm *)",
+      "Bash(docker compose up *)",
+      "Bash(docker compose *)",
+      "Bash(curl -s -o /dev/null -w \"web_http:%{http_code}\\\\n\" http://127.0.0.1:3000/)",
+      "Bash(node *)",
+      "Bash(python /d/website-sdm19-kemlayan/.claude/skills/ui-ux-pro-max/scripts/search.py \"elementary school islamic\" --design-system -p \"SDM 19 Kemlayan\")",
+      "Bash(python *)",
+      "Bash(\"D:/website-sdm19-kemlayan/frontend/node_modules/.bin/oxlint\" \"D:/website-sdm19-kemlayan/frontend/src\")",
+      "Bash(./node_modules/.bin/oxlint src *)",
+      "Bash(git clone *)",
+      "Read(//tmp/**)"
+    ]
+  }
+}

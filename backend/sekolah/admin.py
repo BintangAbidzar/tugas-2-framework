@@ -1,9 +1,9 @@
 from django.contrib import admin
 
-from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, Fasilitas, Galeri, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
-admin.site.site_header = "Admin Website SD Muhammadiyah 19 Kemlayan"
-admin.site.site_title = "Admin Website SD Muhammadiyah 19 Kemlayan"
+admin.site.site_header = "Administrasi SMAMDAKRA"
+admin.site.site_title = "Administrasi SMAMDAKRA"
 admin.site.index_title = "Pengelolaan Konten Sekolah"
 
 
@@ -32,7 +32,7 @@ class PengurusAdmin(admin.ModelAdmin):
 
 @admin.register(Layanan)
 class LayananAdmin(admin.ModelAdmin):
-    list_display = ("nama", "slug", "urutan")
+    list_display = ("nama", "kategori", "slug", "urutan")
     search_fields = ("nama", "ringkasan", "deskripsi")
     prepopulated_fields = {"slug": ("nama",)}
     ordering = ("urutan", "id")
@@ -64,6 +64,12 @@ class PesanMasukAdmin(admin.ModelAdmin):
     readonly_fields = ("nama", "email", "subjek", "pesan", "waktu_kirim")
     ordering = ("-waktu_kirim", "-id")
 
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     def has_add_permission(self, request):
         return False
 
@@ -72,4 +78,11 @@ class PesanMasukAdmin(admin.ModelAdmin):
 class TautanTerkaitAdmin(admin.ModelAdmin):
     list_display = ("nama", "url", "urutan")
     search_fields = ("nama", "url")
+    ordering = ("urutan", "id")
+
+
+@admin.register(Fasilitas, Galeri)
+class MediaSekolahAdmin(admin.ModelAdmin):
+    list_display = ("nama", "urutan", "kredit_gambar")
+    search_fields = ("nama", "deskripsi", "kredit_gambar")
     ordering = ("urutan", "id")

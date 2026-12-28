@@ -1,5 +1,8 @@
 import shutil
 import tempfile
+import secrets
+from io import StringIO
+from django.core.management.base import CommandError
 from datetime import timedelta
 from io import BytesIO
 
@@ -14,7 +17,7 @@ from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, Fasilitas, Galeri, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
 User = get_user_model()
 TEMP_MEDIA = tempfile.mkdtemp()
@@ -35,33 +38,31 @@ class SekolahAPITests(APITestCase):
         super().tearDownClass()
         shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
 
+    @classmethod
+    def setUpTestData(cls):
+        cls.password = secrets.token_urlsafe(24)
+        cls.staff_user = User.objects.create_user(username="pengurus", password=cls.password, is_staff=True)
+        cls.regular_user = User.objects.create_user(username="pengguna", password=cls.password)
+        Profil.objects.create(
+            nama="Sekolah uji", nama_singkat="Uji", npsn="69978623",
+            organisasi_induk="PDM", tentang="Profil pada lingkungan pengujian.", alamat="Alamat uji",
+        )
+
     def setUp(self):
         cache.clear()
-        call_command("seed_data")
         self.now = timezone.now()
-
-        self.staff_user = User.objects.create_user(
-            username="pengurus",
-            password="PasswordKuat123!",
-            is_staff=True,
-        )
-        self.regular_user = User.objects.create_user(
-            username="pengguna",
-            password="PasswordKuat123!",
-            is_staff=False,
-        )
 
         self.layanan = Layanan.objects.create(
             nama="Penerimaan Murid Baru",
-            ringkasan="Informasi pendaftaran peserta didik baru SD Muhammadiyah 19 Kemlayan.",
+            ringkasan="Informasi pendaftaran peserta didik baru pada pengujian.",
             deskripsi="Deskripsi layanan pendaftaran resmi sesuai ketentuan sekolah.",
             urutan=1,
         )
 
         self.berita_terbit = Berita.objects.create(
             judul="Informasi Akreditasi Sekolah Tahun 2021",
-            ringkasan="SD Muhammadiyah 19 Kemlayan meraih peringkat Akreditasi A.",
-            isi="Berdasarkan SK 1347/BAN-SM/SK/2021 tanggal 8 Desember 2021, sekolah memperoleh Akreditasi A.",
+            ringkasan="Ringkasan publikasi untuk pengujian pencarian.",
+            isi="Istilah pencarian BAN-SM muncul di dalam isi berita pengujian.",
             tanggal_terbit=self.now - timedelta(days=1),
             status_terbit="terbit",
         )
@@ -95,7 +96,7 @@ class SekolahAPITests(APITestCase):
         self.agenda_selesai_lama = Agenda.objects.create(
             nama_kegiatan="Penetapan Akreditasi BAN-SM",
             waktu_mulai=self.now - timedelta(days=30),
-            tempat="Kota Surakarta",
+            tempat="Lokasi pengujian",
             keterangan="Agenda terdahulu.",
         )
         self.agenda_selesai_baru = Agenda.objects.create(
@@ -109,8 +110,8 @@ class SekolahAPITests(APITestCase):
         profil_res = self.client.get("/api/profil/")
         self.assertEqual(profil_res.status_code, status.HTTP_200_OK)
         self.assertIsInstance(profil_res.data, dict)
-        self.assertEqual(profil_res.data["nama"], "SD Muhammadiyah 19 Kemlayan")
-        self.assertEqual(profil_res.data["nilai_angka_2"], "20328179")
+        self.assertEqual(profil_res.data["nama"], "Sekolah uji")
+        self.assertEqual(profil_res.data["npsn"], "69978623")
 
         for url in [
             "/api/pengurus/",
@@ -119,6 +120,8 @@ class SekolahAPITests(APITestCase):
             "/api/berita/",
             "/api/agenda/",
             "/api/tautan/",
+            "/api/fasilitas/",
+            "/api/galeri/",
             "/api/schema/",
             "/api/docs/",
         ]:
@@ -309,8 +312,136 @@ class SekolahAPITests(APITestCase):
         self.assertEqual(patch_res.status_code, status.HTTP_200_OK)
         self.assertTrue(patch_res.data["sudah_dibaca"])
 
-    def test_seed_data_idempotent(self):
-        call_command("seed_data")
-        self.assertEqual(Profil.objects.count(), 1)
-        self.assertEqual(Pengurus.objects.count(), 2)
-        self.assertEqual(TautanTerkait.objects.count(), 3)
+
+    def test_jwt_credentials_refresh_and_staff_identity(self):
+        pair = self.client.post(
+            "/api/auth/token/", {"username": self.staff_user.username, "password": self.password}, format="json"
+        )
+        self.assertEqual(pair.status_code, 200)
+        refresh = self.client.post("/api/auth/token/refresh/", {"refresh": pair.data["refresh"]}, format="json")
+        self.assertEqual(refresh.status_code, 200)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {refresh.data['access']}")
+        self.assertEqual(self.client.get("/api/kelola/saya/").data["username"], self.staff_user.username)
+        result = self.client.post("/api/kelola/berita/", {
+            "judul": "Publikasi pengujian", "ringkasan": "Ringkasan pengujian berita.",
+            "isi": "Isi publikasi menggunakan autentikasi token.", "status_terbit": "draf",
+        }, format="json")
+        self.assertEqual(result.status_code, 201)
+        self.assertEqual(self.client.get(f"/api/berita/{result.data['slug']}/").status_code, 404)
+
+    def test_all_staff_collections_reject_non_staff(self):
+        for collection in ["pengurus", "layanan", "berita", "agenda", "galeri", "fasilitas", "pesan", "tautan", "profil", "saya"]:
+            url = f"/api/kelola/{collection}/"
+            with self.subTest(url=url):
+                self.client.force_authenticate(None)
+                self.assertEqual(self.client.get(url).status_code, 401)
+                self.client.force_authenticate(self.regular_user)
+                self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_staff_create_edit_delete_collections(self):
+        self.client.force_authenticate(self.staff_user)
+        cases = {
+            "pengurus": ("nama", {"nama": "Staf Uji", "jabatan": "Pengelola"}),
+            "layanan": ("nama", {"nama": "Program Uji", "ringkasan": "Ringkasan", "deskripsi": "Rincian"}),
+            "berita": ("judul", {"judul": "Judul Uji", "ringkasan": "Ringkasan untuk pengujian", "isi": "Isi berita untuk pengujian."}),
+            "agenda": ("nama_kegiatan", {"nama_kegiatan": "Seminar Uji", "waktu_mulai": self.now.isoformat()}),
+            "galeri": ("nama", {"nama": "Galeri Uji", "gambar": make_test_image("galeri.png")}),
+            "fasilitas": ("nama", {"nama": "Fasilitas Uji"}),
+            "tautan": ("nama", {"nama": "Tautan Uji", "url": "https://example.org"}),
+        }
+        for collection, (field, payload) in cases.items():
+            with self.subTest(collection=collection):
+                url = f"/api/kelola/{collection}/"
+                result = self.client.post(url, payload, format="multipart" if "gambar" in payload else "json")
+                self.assertEqual(result.status_code, 201, result.data)
+                if "gambar" in payload:
+                    self.assertTrue(result.data["gambar"].startswith("http://testserver/media/"))
+                detail = f"{url}{result.data['id']}/"
+                update = self.client.patch(detail, {field: "Judul pembaruan"}, format="json")
+                self.assertEqual(update.status_code, 200)
+                self.assertEqual(update.data[field], "Judul pembaruan")
+                self.assertEqual(self.client.delete(detail).status_code, 204)
+                self.assertEqual(self.client.get(detail).status_code, 404)
+
+    def test_profil_dashboard_validation_and_default_illustration(self):
+        self.client.force_authenticate(self.staff_user)
+        bad = self.client.patch("/api/kelola/profil/", {"npsn": "abc"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+        good = self.client.patch("/api/kelola/profil/", {"tagline": "Uji perubahan profil"}, format="json")
+        self.assertEqual(good.status_code, 200)
+        profil = Profil.objects.get()
+        profil.ilustrasi = "campus.svg"
+        profil.save()
+        public = self.client.get("/api/profil/").data
+        self.assertEqual(public["tagline"], "Uji perubahan profil")
+        self.assertEqual(public["gambar_utama"], "http://testserver/static/sekolah/ilustrasi/campus.svg")
+        self.assertEqual(self.client.delete("/api/kelola/profil/").status_code, 405)
+
+    def test_rate_limit_and_message_immutability(self):
+        payload = {"nama": "Staf Uji", "email": "uji@example.org", "subjek": "Subjek uji", "pesan": "Pesan masuk untuk pengujian."}
+        for _ in range(5):
+            self.assertEqual(self.client.post("/api/pesan/", payload, format="json").status_code, 201)
+        self.assertEqual(self.client.post("/api/pesan/", payload, format="json").status_code, 429)
+        self.assertEqual(self.client.get("/api/pesan/").status_code, 405)
+        self.client.force_authenticate(self.staff_user)
+        message = PesanMasuk.objects.first()
+        self.client.patch(f"/api/kelola/pesan/{message.pk}/", {"pesan": "Penggantian isi."}, format="json")
+        message.refresh_from_db()
+        self.assertEqual(message.pesan, payload["pesan"])
+
+    def test_program_filter_and_size_limit(self):
+        self.assertEqual(self.client.get("/api/layanan/", {"kategori": "Ekstrakurikuler"}).data, [])
+        self.assertEqual(self.client.get("/api/layanan/", {"search": "penerimaan"}).data[0]["id"], self.layanan.pk)
+        self.client.force_authenticate(self.staff_user)
+        image = make_test_image()
+        oversized = SimpleUploadedFile("large.png", image.read() + bytes(4 * 1024 * 1024), "image/png")
+        result = self.client.patch("/api/kelola/profil/", {"gambar_utama": oversized}, format="multipart")
+        self.assertEqual(result.status_code, 400)
+        self.assertIn("gambar_utama", result.data)
+
+
+class SeedTests(APITestCase):
+    models = (Profil, Pengurus, Layanan, Berita, Agenda, Fasilitas, Galeri, TautanTerkait)
+
+    def seed(self, *arguments, command="seed_smamdakra"):
+        call_command(command, *arguments, stdout=StringIO())
+
+    def test_dry_run_idempotency_and_existing_edits(self):
+        self.seed("--dry-run")
+        self.assertFalse(Profil.objects.exists())
+        self.seed(command="seed_data")
+        counts = [model.objects.count() for model in self.models]
+        self.assertEqual(Profil.objects.get().npsn, "69978623")
+        self.assertEqual(Layanan.objects.filter(kategori="Ekstrakurikuler").count(), 10)
+        first = Layanan.objects.first()
+        original_pk = first.pk
+        first.nama = "Hasil suntingan pengurus"
+        first.save()
+        self.seed()
+        self.assertEqual([model.objects.count() for model in self.models], counts)
+        self.assertEqual(Layanan.objects.get(pk=original_pk).nama, first.nama)
+        first.delete()
+        self.seed("--if-empty")
+        self.assertFalse(Layanan.objects.filter(pk=original_pk).exists())
+        self.assertEqual(Layanan.objects.count(), counts[2] - 1)
+
+    def test_legacy_guard_archive_and_private_record_preservation(self):
+        from .management.commands.seed_smamdakra import LEGACY_NPSN
+        original = Profil.objects.create(nama="Objek sebelumnya", nama_singkat="Lama", organisasi_induk="PDM",
+                                        tentang="Data arsip.", alamat="Alamat sebelumnya", nilai_angka_2=LEGACY_NPSN)
+        old = Layanan.objects.create(nama="Program terdahulu", ringkasan="Ringkasan lama", deskripsi="Arsip lama.")
+        message = PesanMasuk.objects.create(nama="Pengirim uji", email="uji@example.org", subjek="Pesan lama", pesan="Isi pesan lama.")
+        account = User.objects.create_user(username="staf-arsip", is_staff=True)
+        with self.assertRaises(CommandError):
+            self.seed()
+        self.seed("--dry-run")
+        original.refresh_from_db()
+        self.assertEqual(original.nama, "Objek sebelumnya")
+        self.assertTrue(Layanan.objects.filter(pk=old.pk).exists())
+        self.seed("--replace-legacy")
+        original.refresh_from_db()
+        self.assertEqual(original.npsn, "69978623")
+        self.assertTrue(Layanan._base_manager.get(pk=old.pk).arsip_objek)
+        self.assertEqual(self.client.get(f"/api/layanan/{old.slug}/").status_code, 404)
+        self.assertTrue(PesanMasuk.objects.filter(pk=message.pk).exists())
+        self.assertTrue(User.objects.filter(pk=account.pk, is_staff=True).exists())

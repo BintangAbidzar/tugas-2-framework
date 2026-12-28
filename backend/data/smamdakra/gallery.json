@@ -1,0 +1,34 @@
+[
+  {
+    "nama": "Belajar di kelas",
+    "deskripsi": "Ilustrasi suasana belajar. Ruang kelas termasuk fasilitas yang tercantum pada profil sekolah.",
+    "urutan": 1,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "learning.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  },
+  {
+    "nama": "Ruang baca",
+    "deskripsi": "Ilustrasi bertema perpustakaan. Sekolah menyediakan koleksi buku dan area untuk membaca.",
+    "urutan": 2,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "library.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  },
+  {
+    "nama": "Kegiatan olahraga",
+    "deskripsi": "Ilustrasi olahraga. Futsal dan voli merupakan dua pilihan ekstrakurikuler di sekolah.",
+    "urutan": 3,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "sport.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  },
+  {
+    "nama": "Kegiatan tahfidz",
+    "deskripsi": "Ilustrasi pembelajaran Al-Qur’an, salah satu kegiatan unggulan sekolah.",
+    "urutan": 4,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "faith.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  }
+]

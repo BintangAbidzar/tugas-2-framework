@@ -2,6 +2,7 @@ export function formatTanggal(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "Belum tersedia";
   return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -13,6 +14,7 @@ export function formatTanggalWaktu(iso: string): string {
   if (Number.isNaN(date.getTime())) return "Belum tersedia";
   return new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
+    timeZone: "Asia/Jakarta",
     day: "numeric",
     month: "long",
     year: "numeric",

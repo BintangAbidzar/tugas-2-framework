@@ -1,191 +1,52 @@
-import { ArrowRight, Award, BookOpen, GraduationCap, Phone, UsersRound } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ErrorState, LoadingState } from "../components/StateBlocks";
 import { useSchool } from "../context/useSchool";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
-import { apiFetch } from "../lib/api";
-import { formatTanggal, formatTanggalWaktu } from "../lib/format";
-import type { Agenda, Berita, Layanan, PaginatedResponse, Profil } from "../types/api";
-
-const schoolName = "SD Muhammadiyah 19 Kemlayan";
-
-function Total({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame: number;
-    const start = performance.now();
-    function update(t: number) {
-      const progress = Math.min(1, Math.max(0, (t - start) / 550));
-      if (el) el.textContent = String(Math.round(value * (1 - (1 - progress) ** 3)));
-      if (progress < 1) frame = requestAnimationFrame(update);
-    }
-    frame = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(frame);
-  }, [value]);
-
-  return <><span aria-hidden ref={ref}>{value}</span><span className="sr-only">{value}</span></>;
-}
-
-function SchoolFacts({ profil }: { profil: Profil | null }) {
-  const stats = [
-    { icon: Award, label: profil?.label_angka_1 || "Akreditasi", value: profil?.nilai_angka_1 || "A" },
-    { icon: BookOpen, label: profil?.label_angka_3 || "Tahun Berdiri", value: profil?.nilai_angka_3 || "1970" },
-    { icon: GraduationCap, label: "Siswa", value: profil?.jumlah_siswa },
-    { icon: UsersRound, label: "Guru", value: profil?.jumlah_guru },
-  ];
-
-  return (
-    <dl className="wrap facts">
-      {stats.map(({ icon: Icon, label, value }) => (
-        <div key={label}>
-          <dt><Icon aria-hidden strokeWidth={1.55} />{label}</dt>
-          <dd>{value == null ? <small>Belum tersedia</small> :
-            typeof value === "number" ? <Total value={value} /> : value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-interface Feed {
-  layanan: Layanan[];
-  berita: Berita[];
-  agenda: Agenda[];
-}
-
-function Bulletin() {
-  const [tick, setTick] = useState(0);
-  const [feed, setFeed] = useState<Feed | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      apiFetch<Layanan[]>("/api/layanan/"),
-      apiFetch<PaginatedResponse<Berita>>("/api/berita/"),
-      apiFetch<Agenda[]>("/api/agenda/?waktu=akan-datang"),
-    ]).then(([layanan, berita, agenda]) => {
-      if (active) setFeed({
-        layanan: layanan.slice(0, 3),
-        berita: berita.results.slice(0, 3),
-        agenda: agenda.slice(0, 4),
-      });
-    }).catch(() => {
-      if (active) setFailed(true);
-    });
-    return () => { active = false; };
-  }, [tick]);
-
-  if (failed) return <ErrorState message="Kabar dan agenda sekolah belum dapat dimuat."
-    onRetry={() => { setFailed(false); setTick(tick + 1); }} />;
-  if (!feed) return <LoadingState label="Memuat informasi sekolah..." />;
-
-  return (
-    <section className="bulletin">
-      <h2>Informasi Sekolah</h2>
-      <div className="bulletin-row">
-        <h3><Link to="/berita">Berita <ArrowRight aria-hidden /></Link></h3>
-        <div>
-          {feed.berita.length === 0 && <p>Belum ada berita yang terbit.</p>}
-          {feed.berita.map(item => (
-            <Link className="entry" key={item.id} to={`/berita/${item.slug}`}>
-              {item.gambar_sampul && <img src={item.gambar_sampul} alt="" loading="lazy" width="170" height="110" />}
-              <div>
-                <time>{formatTanggal(item.tanggal_terbit)}</time>
-                <h4>{item.judul}</h4>
-                <p>{item.ringkasan}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-      <div className="bulletin-row">
-        <h3><Link to="/agenda">Agenda <ArrowRight aria-hidden /></Link></h3>
-        <div>
-          {feed.agenda.length === 0 && <p>Belum ada jadwal kegiatan mendatang.</p>}
-          {feed.agenda.map(item => (
-            <div className="entry" key={item.id}>
-              <div>
-                <time>{formatTanggalWaktu(item.waktu_mulai)}</time>
-                <h4>{item.nama_kegiatan}</h4>
-                <p>{item.tempat}</p>
-                {item.keterangan && <p>{item.keterangan}</p>}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="bulletin-row">
-        <h3><Link to="/layanan">Layanan <ArrowRight aria-hidden /></Link></h3>
-        <div>
-          {feed.layanan.length === 0 && <p>Informasi layanan belum tersedia.</p>}
-          {feed.layanan.map(item => (
-            <Link className="entry" key={item.id} to={`/layanan/${item.slug}`}>
-              <div><h4>{item.nama}</h4><p>{item.ringkasan}</p></div>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+import { useResource } from "../hooks/useResource";
+import { AdmissionLink } from "../components/Layout";
+import { Activities, Avatar, Gallery } from "../components/SchoolSections";
+import { Artwork, NewsCard, ProgramCard, SectionHead, SourceLink, Stats, TextLink } from "../components/PublicUI";
+import { EmptyState, ErrorState, LoadingState, ResultBlock } from "../components/StateBlocks";
+import type { Agenda, Berita, Galeri, Layanan, PaginatedResponse, Pengurus } from "../types/api";
+import { formatTanggal } from "../lib/format";
 
 export function BerandaPage() {
-  const { profil, loading, error, reload } = useSchool();
-  const [brokenImage, setBrokenImage] = useState<string>();
-  const name = profil?.nama || schoolName;
-  const photo = profil?.gambar_utama && profil.gambar_utama !== brokenImage ? profil.gambar_utama : null;
-  useDocumentMeta(`${name} | Beranda`, "Profil, layanan, berita, dan agenda SD Muhammadiyah 19 Kemlayan, Kota Surakarta.");
-
-  return (
-    <>
-      <section className="intro">
-        <div className="wrap">
-          <div className="intro-copy">
-            <p className="eyeline">Surakarta, Jawa Tengah</p>
-            <h1>{name === schoolName ? <>SD Muhammadiyah <em>19 Kemlayan</em></> : name}</h1>
-            <p className="intro-note">{profil?.tagline || "Amal Usaha Muhammadiyah Bidang Pendidikan Dasar di Kota Surakarta"}</p>
-            <div className="intro-actions">
-              <Link to="/profil">Profil Sekolah <ArrowRight aria-hidden size={19} /></Link>
-              <Link to="/kontak"><Phone aria-hidden size={17} />Hubungi Kami</Link>
-            </div>
-          </div>
-          <figure className={photo ? "photo" : "painting"}>
-            <img src={photo || "/ilustrasi-sekolah.webp"} width="1536" height="1024" fetchPriority="high"
-              onError={() => { if (photo) setBrokenImage(photo); }}
-              alt={photo ? name : "Tiga murid berjalan menuju gedung sekolah di bawah pohon rindang."} />
-            {!photo && <figcaption>Ilustrasi suasana sekolah di Solo</figcaption>}
-          </figure>
-        </div>
-      </section>
-      <section className="identity" aria-label="Data sekolah">
-        {loading ? <p role="status" className="wrap">Memuat data sekolah...</p> : <SchoolFacts profil={profil} />}
-      </section>
-      <div className="wrap school-content">
-        {error && <ErrorState message="Data sekolah belum dapat diperbarui." onRetry={reload} />}
-        {profil && (
-          <section className="overview">
-            <div>
-              <h2>Sekilas Sekolah</h2>
-              <p>{profil.tentang || profil.organisasi_induk || "Profil belum tersedia."}</p>
-              <Link to="/profil">Sejarah dan legalitas sekolah</Link>
-            </div>
-            <dl>
-              {[
-                ["Rombongan belajar", profil.jumlah_rombel],
-                ["Ruang kelas", profil.jumlah_ruang_kelas],
-                ["Laboratorium", profil.jumlah_laboratorium],
-                ["Perpustakaan", profil.jumlah_perpustakaan],
-              ].map(([label, value]) => (
-                <div key={label}><dt>{label}</dt><dd>{value ?? "Belum tersedia"}</dd></div>
-              ))}
-            </dl>
-          </section>
-        )}
-        <Bulletin />
+  const { profil, error, loading, reload } = useSchool();
+  const programs = useResource<Layanan[]>("/api/layanan/");
+  const news = useResource<PaginatedResponse<Berita>>("/api/berita/");
+  const agendas = useResource<Agenda[]>("/api/agenda/?waktu=akan-datang");
+  const leaders = useResource<Pengurus[]>("/api/pengurus/");
+  const gallery = useResource<Galeri[]>("/api/galeri/");
+  useDocumentMeta(profil?.nama || "Beranda sekolah", profil?.tentang || "Informasi pendidikan, program, dan kegiatan sekolah.");
+  return <>
+    <section className="pub-hero" aria-labelledby="hero-title">
+      <div className="hero-decoration" aria-hidden/><div className="wrap hero-layout">
+        <div className="hero-copy"><div className="pub-overline hero-overline"><span/>{profil?.jenis || "Pendidikan"}<i/> {profil?.nama_singkat || "Sekolah"}</div>
+        <h1 id="hero-title">Membentuk generasi<br/><em>berakhlak mulia.</em></h1>
+        <p>{profil?.tagline || "Mengenal program belajar, kehidupan sekolah, dan kegiatan peserta didik."}</p>
+        <div className="hero-actions"><Link className="pub-btn gold" to="/profil">Jelajahi sekolah<ArrowRight size={17}/></Link><Link className="pub-btn ghost" to="/layanan"><BookOpen size={17}/> Lihat program</Link></div>
+        <a className="scroll-cue" href="#angka"><ArrowDown size={14}/> Gulir untuk menjelajah</a></div>
+        <figure className="hero-figure"><div className="arch-lines" aria-hidden/><div className="arch-art"><Artwork src={profil?.gambar_utama} alt={profil?.kredit_gambar || "Ilustrasi arsitektur pendidikan Islam"} fallback="campus" priority/></div>
+          <figcaption><span/>{profil?.kredit_gambar || "Ilustrasi arsitektur pendidikan Islam"}</figcaption></figure>
       </div>
-    </>
-  );
+    </section>
+    <section id="angka" className="stats-band" aria-label="Statistik sekolah"><div className="wrap">{loading ? <LoadingState label="Memuat statistik sekolah…"/> : error || !profil ? <ErrorState message="Statistik sekolah belum dapat dimuat." onRetry={reload}/> : <Stats profile={profil}/>}</div></section>
+    {profil && <section className="wrap section-space intro-layout" id="tentang"><figure className="intro-art"><Artwork src="/art/library.svg" alt="Ilustrasi ruang baca" fallback="library"/><figcaption>Ilustrasi ruang belajar</figcaption></figure>
+      <div><span className="pub-overline accent">Tentang sekolah</span><h2 className="display-title">{profil.nama}</h2><p className="intro-text">{profil.tentang}</p>
+      <div className="intro-facts">{profil.npsn && <span>NPSN <strong>{profil.npsn}</strong></span>}{profil.akreditasi && <span>Akreditasi <strong>{profil.akreditasi}</strong></span>}</div><TextLink to="/profil">Baca profil sekolah</TextLink></div></section>}
+    <section className="program-band"><div className="wrap section-space"><SectionHead title="Program unggulan" link="/layanan" action="Semua program"/>
+      <ResultBlock result={programs}>{items=><div className="program-grid">{items.filter(item=>item.kategori!=="Ekstrakurikuler").slice(0,3).map((item,i)=><ProgramCard program={item} key={item.id} position={i+1}/>)}{!items.some(item=>item.kategori!=="Ekstrakurikuler") && <EmptyState title="Program unggulan belum dipublikasikan."/>}</div>}</ResultBlock>
+    </div></section>
+    <div className="wrap section-space school-life"><section><SectionHead title="Ekstrakurikuler"/><ResultBlock result={programs}>{items=><Activities items={items.filter(item=>item.kategori==="Ekstrakurikuler")}/>}</ResultBlock></section>
+      <aside className="principal-panel"><ResultBlock result={leaders}>{items=>{const principal=items.find(person=>/^kepala sekolah/i.test(person.jabatan));return principal ? <>
+        <Avatar person={principal}/><span className="pub-overline">Kepala sekolah</span><h2>{principal.nama}</h2><p>Tahun pelajaran {principal.periode}</p>
+        {profil?.sambutan && <><blockquote>“{profil.sambutan}”</blockquote><SourceLink url={profil.sumber_sambutan}>Baca sambutan</SourceLink></>}<TextLink to="/struktur">Susunan pengurus</TextLink>
+      </> : <EmptyState title="Profil pimpinan belum tersedia."/>;}}</ResultBlock></aside></div>
+    <section className="news-band"><div className="wrap section-space"><SectionHead title="Kabar sekolah" link="/berita" action="Semua berita"/>
+      <ResultBlock result={news}>{data=>data.results.length? <div className="home-news"><NewsCard item={data.results[0]}/><div>{data.results.slice(1,3).map(item=><NewsCard key={item.id} item={item} compact/>)}</div></div>:<EmptyState title="Belum ada berita yang dipublikasikan."/>}</ResultBlock>
+      <div className="home-agenda"><div><h2>Agenda mendatang</h2><TextLink to="/agenda">Lihat arsip agenda</TextLink></div><ResultBlock result={agendas}>{items=>items.length?<div>{items.slice(0,3).map(item=><Link className="mini-event" key={item.id} to="/agenda"><time>{formatTanggal(item.waktu_mulai)}</time><strong>{item.nama_kegiatan}</strong><small><MapPin size={14}/>{item.tempat}</small></Link>)}</div>:<EmptyState title="Belum ada agenda mendatang yang dipublikasikan."/>}</ResultBlock></div>
+    </div></section>
+    <section className="wrap section-space"><SectionHead title="Galeri sekolah" link="/galeri" action="Lihat galeri"/><ResultBlock result={gallery}>{items=><Gallery items={items.slice(0,3)}/>}</ResultBlock></section>
+    <section className="admission-strip"><div className="wrap"><div><span className="pub-overline">Penerimaan murid</span><h2>Mulai perjalanan pendidikan<br/>bersama {profil?.nama_singkat || "sekolah"}.</h2></div><div><AdmissionLink/><Link to="/kontak" className="admission-contact">Hubungi sekolah <ArrowUpRight size={16}/></Link></div></div></section>
+  </>;
 }

@@ -15,10 +15,10 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 COPY . .
 
-RUN python manage.py collectstatic --noinput
+RUN SECRET_KEY_FILE=/tmp/build-key python manage.py collectstatic --noinput && rm /tmp/build-key
 
 RUN useradd --create-home --shell /bin/bash appuser \
-    && mkdir -p /app/media /app/staticfiles \
+    && mkdir -p /app/media /app/staticfiles /app/runtime \
     && chown -R appuser:appuser /app
 
 USER appuser

@@ -1,0 +1,42 @@
+[
+  {
+    "nama": "Ruang kelas",
+    "deskripsi": "Siswa mengikuti pelajaran di ruang kelas yang berada di gedung sekolah dua lantai.",
+    "urutan": 1,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "learning.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  },
+  {
+    "nama": "Laboratorium komputer",
+    "deskripsi": "Sekolah menyediakan laboratorium komputer untuk pembelajaran teknologi dan penggunaan perangkat digital.",
+    "urutan": 2,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "science.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  },
+  {
+    "nama": "Perpustakaan",
+    "deskripsi": "Koleksi bacaan dan area membaca tersedia di perpustakaan sekolah. Sekolah juga menyediakan akses ke koleksi digital melalui laman perpustakaannya.",
+    "urutan": 3,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "library.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  },
+  {
+    "nama": "Aula serbaguna",
+    "deskripsi": "Aula dipakai untuk pertemuan sekolah, kajian, dan seminar. Salah satu kegiatan yang pernah berlangsung di sini ialah musyawarah ranting IPM.",
+    "urutan": 4,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "campus.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  },
+  {
+    "nama": "Area olahraga",
+    "deskripsi": "Area terbuka sekolah mendukung kegiatan olahraga beregu seperti futsal, basket, dan voli.",
+    "urutan": 5,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "sport.svg",
+    "kredit_gambar": "Ilustrasi orisinal proyek SMAMDAKRA"
+  }
+]

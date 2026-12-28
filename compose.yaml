@@ -3,43 +3,47 @@ services:
     image: postgres:17
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-sdmuh19}
-      POSTGRES_USER: ${POSTGRES_USER:-sdmuh19}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sdmuh19_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-sekolah}
+      POSTGRES_USER: ${POSTGRES_USER:-sekolah}
+    # Local development database. Only the API container shares its Unix socket.
+    entrypoint: ["/bin/sh", "-ec", 'export POSTGRES_PASSWORD="$$(cat /proc/sys/kernel/random/uuid)"; exec docker-entrypoint.sh postgres -c listen_addresses=']
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - db_socket:/var/run/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sdmuh19} -d ${POSTGRES_DB:-sdmuh19}"]
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 12
 
   api:
-    build:
-      context: ./backend
+    build: ./backend
     restart: unless-stopped
     env_file:
       - path: ./backend/.env
         required: false
     environment:
-      SECRET_KEY: ${SECRET_KEY:-dev-only-insecure-secret-key-change-in-production-12345}
-      DEBUG: ${DEBUG:-False}
+      SECRET_KEY_FILE: /app/runtime/django-key
+      DEBUG: "False"
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,api}
-      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
-      DATABASE_URL: ${DATABASE_URL:-postgres://sdmuh19:sdmuh19_dev_password@db:5432/sdmuh19}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sekolah}@/${POSTGRES_DB:-sekolah}?host=/var/run/postgresql
       PORT: "8000"
-    ports:
-      - "8000:8000"
+    ports: ["8000:8000"]
     volumes:
       - media_data:/app/media
+      - api_runtime:/app/runtime
+      - db_socket:/var/run/postgresql
     depends_on:
       db:
         condition: service_healthy
-    command:
-      - sh
-      - -c
-      - "python manage.py migrate --noinput && python manage.py seed_data && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2"
+    command: ["sh", "-ec", 'python manage.py migrate --noinput && python manage.py seed_data --if-empty && exec gunicorn config.wsgi:application --bind "0.0.0.0:$$PORT" --workers 2']
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/profil/', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   web:
     build:
@@ -47,11 +51,13 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
     restart: unless-stopped
-    ports:
-      - "3000:80"
+    ports: ["3000:80"]
     depends_on:
-      - api
+      api:
+        condition: service_started
 
 volumes:
   postgres_data:
   media_data:
+  api_runtime:
+  db_socket:

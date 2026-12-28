@@ -3,6 +3,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+from .local_key import signing_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -11,12 +12,9 @@ def _split_csv(value: str) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-local-dev-key-change-in-production",
-)
-
 DEBUG = os.environ.get("DEBUG", "True").lower() in ("1", "true", "yes")
+
+SECRET_KEY = signing_key(BASE_DIR, DEBUG)
 
 ALLOWED_HOSTS = _split_csv(os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1"))
 
@@ -172,8 +170,9 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "API Website SD Muhammadiyah 19 Kemlayan",
-    "DESCRIPTION": "Dokumentasi REST API untuk Website SD Muhammadiyah 19 Kemlayan (TIF1336).",
+    "TITLE": "API Website SMA Muhammadiyah Darul Arqom Karanganyar",
+    "DESCRIPTION": "Dokumentasi REST API untuk Website SMA Muhammadiyah Darul Arqom Karanganyar (TIF1336).",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+

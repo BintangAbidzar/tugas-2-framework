@@ -1,132 +1,19 @@
-import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ErrorState, LoadingState } from "../components/StateBlocks";
+import { useParams } from "react-router-dom";
+import { Artwork, PageHeader, ProgramCard, SectionHead, SourceLink, TextLink } from "../components/PublicUI";
+import { ResultBlock } from "../components/StateBlocks";
+import { useResource } from "../hooks/useResource";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
-import { ApiError, apiFetch } from "../lib/api";
 import type { Layanan } from "../types/api";
 import { NotFoundPage } from "./NotFoundPage";
 
-interface LayananDetailState {
-  loadedSlug: string | null;
-  layanan: Layanan | null;
-  notFound: boolean;
-  error: string | null;
-}
-
 export function LayananDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const [state, setState] = useState<LayananDetailState>({
-    loadedSlug: null,
-    layanan: null,
-    notFound: false,
-    error: null,
-  });
-
-  useDocumentMeta(
-    state.layanan ? `${state.layanan.nama} | Layanan SD Muhammadiyah 19 Kemlayan` : "Detail Layanan",
-    state.layanan?.ringkasan || "Detail layanan SD Muhammadiyah 19 Kemlayan.",
-  );
-
-  useEffect(() => {
-    if (!slug) return;
-
-    let active = true;
-
-    apiFetch<Layanan>(`/api/layanan/${encodeURIComponent(slug)}/`)
-      .then((data) => {
-        if (active) {
-          setState({ loadedSlug: slug, layanan: data, notFound: false, error: null });
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        if (err instanceof ApiError && err.status === 404) {
-          setState({ loadedSlug: slug, layanan: null, notFound: true, error: null });
-        } else {
-          setState({
-            loadedSlug: slug,
-            layanan: null,
-            notFound: false,
-            error: err instanceof Error ? err.message : "Gagal memuat detail layanan.",
-          });
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [slug]);
-
-  if (!slug) {
-    return (
-      <NotFoundPage
-        title="Layanan Tidak Ditemukan"
-        description="Layanan yang Anda cari tidak tersedia di SD Muhammadiyah 19 Kemlayan."
-      />
-    );
-  }
-
-  if (state.loadedSlug !== slug) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <h1 className="sr-only">Detail Layanan</h1>
-        <LoadingState label="Memuat detail layanan..." />
-      </div>
-    );
-  }
-
-  if (state.notFound) {
-    return (
-      <NotFoundPage
-        title="Layanan Tidak Ditemukan"
-        description="Layanan yang Anda cari tidak tersedia di SD Muhammadiyah 19 Kemlayan."
-      />
-    );
-  }
-
-  if (state.error || !state.layanan) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <h1 className="mb-6 text-3xl font-bold">Detail Layanan</h1>
-        <ErrorState message={state.error || "Terjadi kesalahan."} />
-      </div>
-    );
-  }
-
-  return (
-    <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <Link
-        to="/layanan"
-        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#0B4F3A] underline decoration-[#B4833E] underline-offset-4 hover:text-[#083D2D]"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>Kembali ke Daftar Layanan</span>
-      </Link>
-
-      <div className="mt-6 rounded-sm border border-stone-300 bg-white p-6 sm:p-10">
-        <p className="font-mono text-xs font-medium tracking-wider text-[#8A5E1B] uppercase">
-          Rincian Layanan
-        </p>
-        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl">
-          {state.layanan.nama}
-        </h1>
-        <p className="mt-4 border-l-4 border-[#B4833E] pl-4 text-base leading-relaxed text-[#57534E]">
-          {state.layanan.ringkasan}
-        </p>
-
-        {state.layanan.gambar && (
-          <img
-            src={state.layanan.gambar}
-            alt={state.layanan.nama}
-            className="mt-6 aspect-video w-full rounded-md object-cover"
-          />
-        )}
-
-        <div className="mt-8 whitespace-pre-line border-t border-stone-200 pt-6 leading-relaxed text-[#1C1917]">
-          {state.layanan.deskripsi}
-        </div>
-      </div>
-    </article>
-  );
+  const {slug=""} = useParams();
+  const program = useResource<Layanan>("/api/layanan/"+encodeURIComponent(slug)+"/");
+  const list = useResource<Layanan[]>("/api/layanan/");
+  useDocumentMeta(program.data?.nama || "Detail program",program.data?.ringkasan || "Informasi program sekolah.",program.data?.gambar);
+  if (program.missing) return <NotFoundPage title="Program tidak ditemukan"/>;
+  return <ResultBlock result={program}>{item=><><PageHeader section={"Program · "+item.kategori} title={item.nama} description={item.ringkasan}/>
+    <article className="wrap section-space program-detail"><figure className="feature-art"><Artwork src={item.gambar} alt={item.kredit_gambar || item.nama}/><figcaption>{item.kredit_gambar}</figcaption></figure>
+    <div><span className="pub-overline accent">{item.bidang || item.kategori}</span><h2>Tentang program</h2><div className="flow-text">{item.deskripsi}</div><SourceLink url={item.sumber_url}/><div className="detail-back"><TextLink to="/layanan">Semua program</TextLink></div></div></article>
+    <div className="wrap section-space related-list"><ResultBlock result={list}>{all=>{const related=all.filter(row=>row.id!==item.id && row.kategori===item.kategori).slice(0,3);return related.length>0 && <><SectionHead title="Program lainnya"/><div className="program-grid">{related.map(row=><ProgramCard key={row.id} program={row}/>)}</div></>;}}</ResultBlock></div></>}</ResultBlock>;
 }

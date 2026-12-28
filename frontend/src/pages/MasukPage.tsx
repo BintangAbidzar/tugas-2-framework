@@ -1,112 +1,30 @@
-import { LogIn } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
-import { ApiError, apiFetch, getAccessToken, setTokens } from "../lib/api";
+import { useSchool } from "../context/useSchool";
+import { apiFetch, ApiError, getAccessToken, setTokens } from "../lib/api";
 import type { TokenResponse } from "../types/api";
+import "../dashboard/dashboard.css";
 
 export function MasukPage() {
-  const navigate = useNavigate();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useDocumentMeta(
-    "Masuk Staf | SD Muhammadiyah 19 Kemlayan",
-    "Halaman autentikasi pengurus untuk mengelola berita dan pesan masuk SD Muhammadiyah 19 Kemlayan.",
-  );
-
-  if (getAccessToken()) {
-    return <Navigate to="/kelola" replace />;
+  const navigate=useNavigate(), location=useLocation(),{profil}=useSchool();
+  const [error,setError]=useState<string>(location.state?.message || ""),[busy,setBusy]=useState(false),[visible,setVisible]=useState(false);
+  useDocumentMeta("Masuk pengurus · "+(profil?.nama_singkat || "Portal sekolah"),"Akses pengelolaan portal sekolah.");
+  if(getAccessToken()) return <Navigate to="/kelola" replace/>;
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();const form=new FormData(event.currentTarget);setBusy(true);setError("");
+    try{
+      const tokens=await apiFetch<TokenResponse>("/api/auth/token/",{method:"POST",body:JSON.stringify({username:String(form.get("username")).trim(),password:form.get("password")})});
+      await apiFetch("/api/kelola/saya/",{headers:{Authorization:"Bearer "+tokens.access}});
+      setTokens(tokens);navigate("/kelola",{replace:true});
+    }catch(e){setError(e instanceof ApiError && e.status===401?"Nama pengguna atau kata sandi tidak sesuai.":e instanceof ApiError && e.status===403?"Akun ini belum memiliki akses staf.":"Gagal masuk. Silakan periksa koneksi dan coba kembali.");}
+    finally{setBusy(false);}
   }
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
-
-    try {
-      const tokens = await apiFetch<TokenResponse>("/api/auth/token/", {
-        method: "POST",
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
-      setTokens(tokens);
-      navigate("/kelola", { replace: true });
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        setError("Nama pengguna atau kata sandi tidak valid.");
-      } else {
-        setError(err instanceof Error ? err.message : "Gagal masuk ke sistem.");
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
-      <div className="rounded-lg border border-stone-300 bg-white p-6 sm:p-8">
-        <div>
-          <p className="eyeline">Redaksi sekolah</p>
-          <h1 className="mt-4 font-serif text-3xl font-bold">
-            Masuk Staf
-          </h1>
-        </div>
-        <p className="mt-2 text-sm text-[#57534E]">
-          Gunakan akun staf sekolah untuk mengelola berita dan pesan masuk.
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-5 rounded-sm border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="login-username" className="block text-sm font-semibold text-[#1C1917]">
-              Nama pengguna
-            </label>
-            <input
-              id="login-username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              autoComplete="username"
-              className="mt-1.5 min-h-11 w-full rounded-sm border border-stone-300 px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#0B4F3A]"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="login-password" className="block text-sm font-semibold text-[#1C1917]">
-              Kata Sandi
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              className="mt-1.5 min-h-11 w-full rounded-sm border border-stone-300 px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#0B4F3A]"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-sm bg-[#0B4F3A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#083D2D] disabled:opacity-60"
-          >
-            <LogIn className="h-4 w-4" />
-            <span>{submitting ? "Memproses..." : "Masuk"}</span>
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+  return <main className="cm-login"><div className="cm-login-art"><img src="/art/campus.svg" alt="Ilustrasi arsitektur pendidikan"/><div><small>Ruang pengurus</small><h2>{profil?.nama}</h2></div></div>
+    <section className="cm-login-panel"><Link to="/" className="cm-link"><ArrowLeft size={16}/>Kembali ke portal</Link><div className="cm-login-box"><img src="/logo-muhammadiyah.svg" width="58" height="58" alt="Muhammadiyah"/><h1>Masuk pengurus</h1><p>Gunakan akun staf untuk mengelola konten sekolah.</p>
+    <form onSubmit={submit}><label htmlFor="cm-user">Nama pengguna</label><input name="username" id="cm-user" autoComplete="username" required/>
+    <label htmlFor="cm-pass">Kata sandi</label><div className="cm-pass"><input name="password" id="cm-pass" type={visible?"text":"password"} autoComplete="current-password" required/><button className="cm-icon" type="button" aria-label={visible?"Sembunyikan kata sandi":"Tampilkan kata sandi"} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>
+    {error && <p role="alert" className="cm-alert">{error}</p>}<button className="cm-primary" disabled={busy}>{busy?"Memeriksa akun…":"Masuk"}<ArrowRight size={17}/></button></form></div></section>
+  </main>;
 }

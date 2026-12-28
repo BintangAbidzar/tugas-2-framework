@@ -1,29 +1,29 @@
 import type { FieldErrors, TokenResponse } from "../types/api";
 
-const rawBaseUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "" : "http://localhost:8000");
+const rawBaseUrl = import.meta.env.VITE_API_URL || "";
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");
 
-const ACCESS_KEY = "sdm19_access_token";
-const REFRESH_KEY = "sdm19_refresh_token";
+const ACCESS_KEY = "portal_access_token";
+const REFRESH_KEY = "portal_refresh_token";
 
 export function getAccessToken(): string | null {
-  return localStorage.getItem(ACCESS_KEY);
+  return sessionStorage.getItem(ACCESS_KEY);
 }
 
 export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_KEY);
+  return sessionStorage.getItem(REFRESH_KEY);
 }
 
 export function setTokens(tokens: TokenResponse): void {
-  localStorage.setItem(ACCESS_KEY, tokens.access);
+  sessionStorage.setItem(ACCESS_KEY, tokens.access);
   if (tokens.refresh) {
-    localStorage.setItem(REFRESH_KEY, tokens.refresh);
+    sessionStorage.setItem(REFRESH_KEY, tokens.refresh);
   }
 }
 
 export function clearTokens(): void {
-  localStorage.removeItem(ACCESS_KEY);
-  localStorage.removeItem(REFRESH_KEY);
+  sessionStorage.removeItem(ACCESS_KEY);
+  sessionStorage.removeItem(REFRESH_KEY);
 }
 
 export class ApiError extends Error {
@@ -73,7 +73,7 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
   const headers = new Headers(options.headers);
-  if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+  if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -108,13 +108,16 @@ async function refreshAccessToken(): Promise<string | null> {
       return null;
     }
     const data = (await res.json()) as { access: string };
-    localStorage.setItem(ACCESS_KEY, data.access);
+    if (getRefreshToken() !== refresh) return null;
+    sessionStorage.setItem(ACCESS_KEY, data.access);
     return data.access;
   } catch {
     clearTokens();
     return null;
   }
 }
+
+let pendingRefresh: Promise<string | null> | null = null;
 
 export async function authFetch<T>(
   path: string,
@@ -129,7 +132,7 @@ export async function authFetch<T>(
     const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
     const headers = new Headers(options.headers);
     headers.set("Authorization", `Bearer ${bearer}`);
-    if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+    if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
     return fetch(url, { ...options, headers });
@@ -137,7 +140,8 @@ export async function authFetch<T>(
 
   let res = await runRequest(token);
   if (res.status === 401) {
-    const nextToken = await refreshAccessToken();
+    pendingRefresh ??= refreshAccessToken().finally(() => { pendingRefresh = null; });
+    const nextToken = await pendingRefresh;
     if (!nextToken) {
       clearTokens();
       throw new ApiError(401, "Sesi Anda telah kedaluwarsa. Silakan masuk kembali.");

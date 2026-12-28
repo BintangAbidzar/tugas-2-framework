@@ -26,8 +26,19 @@ export interface Profil {
   jumlah_ruang_kelas: number | null;
   jumlah_laboratorium: number | null;
   jumlah_perpustakaan: number | null;
+  npsn: string;
+  status_sekolah: string;
+  akreditasi: string;
+  nomor_sk_operasional: string;
+  tanggal_izin_operasional: string | null;
+  sumber_url: string;
+  sumber_statistik: string;
+  sambutan: string;
+  sumber_sambutan: string;
+  maps_url: string;
+  spmb_url: string;
+  kredit_gambar: string;
 }
-
 export interface Pengurus {
   id: number;
   nama: string;
@@ -35,8 +46,8 @@ export interface Pengurus {
   periode: string;
   foto: string | null;
   urutan: number;
+  sumber_url: string;
 }
-
 export interface Layanan {
   id: number;
   nama: string;
@@ -45,8 +56,11 @@ export interface Layanan {
   deskripsi: string;
   gambar: string | null;
   urutan: number;
+  kategori: string;
+  bidang: string;
+  sumber_url: string;
+  kredit_gambar: string;
 }
-
 export interface Berita {
   id: number;
   judul: string;
@@ -56,30 +70,42 @@ export interface Berita {
   gambar_sampul: string | null;
   tanggal_terbit: string;
   status_terbit: "draf" | "terbit";
+  sumber_url?: string;
+  kredit_sumber?: string;
+  kredit_gambar?: string;
 }
-
 export interface PaginatedResponse<T> {
   count: number;
   next: string | null;
   previous: string | null;
   results: T[];
 }
-
 export interface Agenda {
   id: number;
   nama_kegiatan: string;
   waktu_mulai: string;
   tempat: string;
   keterangan: string;
+  sumber_url: string;
+  tanpa_jam: boolean;
 }
-
 export interface TautanTerkait {
   id: number;
   nama: string;
   url: string;
   urutan: number;
+  jenis: string;
 }
-
+export interface Fasilitas {
+  id: number;
+  nama: string;
+  deskripsi: string;
+  urutan: number;
+  gambar: string | null;
+  kredit_gambar: string;
+  sumber_url: string;
+}
+export type Galeri = Fasilitas;
 export interface PesanMasuk {
   id: number;
   nama: string;
@@ -89,10 +115,8 @@ export interface PesanMasuk {
   waktu_kirim: string;
   sudah_dibaca: boolean;
 }
-
 export interface TokenResponse {
   access: string;
   refresh: string;
 }
-
 export type FieldErrors = Record<string, string[]>;

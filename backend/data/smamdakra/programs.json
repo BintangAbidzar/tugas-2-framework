@@ -1,0 +1,162 @@
+[
+  {
+    "nama": "Full Day School",
+    "kategori": "Program Pendidikan",
+    "bidang": "Akademik",
+    "ringkasan": "Belajar dari pagi hingga sore dengan waktu khusus untuk ibadah dan pengembangan diri.",
+    "deskripsi": "Dalam sistem sehari penuh, siswa mempelajari mata pelajaran SMA dan pendidikan agama dalam satu jadwal. Jeda di antara pelajaran memberi ruang untuk makan, beristirahat, dan beribadah. Sekolah juga menjelaskan penggunaan diskusi, kegiatan praktik, dan tugas kelompok dalam pembelajaran.",
+    "urutan": 1,
+    "sumber_url": "https://smamdakra.sch.id/full-day-school/",
+    "ilustrasi": "learning.svg"
+  },
+  {
+    "nama": "Boarding School",
+    "kategori": "Program Pendidikan",
+    "bidang": "Keasramaan",
+    "ringkasan": "Kehidupan asrama mempertemukan pelajaran sekolah, hafalan, dan latihan hidup mandiri.",
+    "deskripsi": "Siswa jalur boarding mengikuti pembelajaran sekolah dan kegiatan kepondokan. Pembinaan di asrama mencakup tahfidz, ibadah harian, dan pembentukan akhlak. Melalui rutinitas bersama, siswa belajar mengatur diri dan hidup berdampingan dengan teman.",
+    "urutan": 2,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "campus.svg"
+  },
+  {
+    "nama": "Tahfidz Al-Qur’an",
+    "kategori": "Program Keislaman",
+    "bidang": "Tahfidz",
+    "ringkasan": "Bimbingan menghafal Al-Qur’an dengan perhatian pada pemahaman dan pengamalannya.",
+    "deskripsi": "Tahfidz menjadi salah satu kegiatan unggulan sekolah. Siswa dibimbing mengingat ayat dan mempelajari maknanya, lalu menghubungkan pelajaran itu dengan perilaku sehari-hari. Sekolah juga mendokumentasikan wisuda tahfidz pertama pada 2022.",
+    "urutan": 3,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "faith.svg"
+  },
+  {
+    "nama": "Bahasa Arab",
+    "kategori": "Program Pendidikan",
+    "bidang": "Bahasa",
+    "ringkasan": "Berlatih membaca, menulis, dan berbicara untuk mengakses literatur berbahasa Arab.",
+    "deskripsi": "Sekolah menempatkan bahasa Arab sebagai kegiatan unggulan bersama tahfidz. Latihan berbahasa mencakup pemahaman bacaan, penulisan, dan percakapan. Keterampilan tersebut membantu siswa mempelajari bacaan keislaman dalam bahasa aslinya.",
+    "urutan": 4,
+    "sumber_url": "https://smamdakra.sch.id/profile-sekolah/",
+    "ilustrasi": "library.svg"
+  },
+  {
+    "nama": "Pembinaan Ibadah Harian",
+    "kategori": "Program Keislaman",
+    "bidang": "Ibadah",
+    "ringkasan": "Tadarus dan salat berjamaah menjadi bagian dari keseharian belajar.",
+    "deskripsi": "Pembinaan ibadah menyertai pelajaran agama di kelas dan kegiatan asrama. Jadwal sekolah tahun pelajaran 2025/2026 mencantumkan tadarus, salat dhuha, zuhur, dan asar. Dalam pengenalan lingkungan sekolah, siswa baru juga mengikuti kegiatan ibadah bersama.",
+    "urutan": 5,
+    "sumber_url": "https://id.scribd.com/document/1019035892/SK-KBM-TAHUN-2025-2026",
+    "ilustrasi": "faith.svg"
+  },
+  {
+    "nama": "Ikatan Pelajar Muhammadiyah",
+    "kategori": "Pengembangan Karakter",
+    "bidang": "Organisasi",
+    "ringkasan": "Pimpinan ranting IPM menjadi tempat pelajar belajar mengambil keputusan bersama.",
+    "deskripsi": "Melalui IPM, siswa mengambil bagian dalam kepengurusan dan musyawarah ranting. Di sekolah ini, pengurus pernah menyampaikan pertanggungjawaban, mengadakan pemilihan, dan menyusun kepengurusan baru melalui rapat formatur. Kegiatan organisasi juga meliputi kerja sosial bersama Lazismu.",
+    "urutan": 6,
+    "sumber_url": "https://smamdakra.sch.id/musyran-pr-ipm-sma-muhammadiyah-darul-arqom/",
+    "ilustrasi": "community.svg"
+  },
+  {
+    "nama": "Hizbul Wathan",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Kepanduan",
+    "ringkasan": "Kepanduan Muhammadiyah yang mengasah kemandirian dan kepemimpinan.",
+    "deskripsi": "Anggota Hizbul Wathan berlatih bekerja sebagai regu dan menghadapi tantangan kegiatan alam. Di SMAMDAKRA, Qobilah Ki Bagus Hadikusumo juga menyelenggarakan Taruna Melati sebagai bagian dari perkaderan.",
+    "urutan": 7,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "community.svg"
+  },
+  {
+    "nama": "Tapak Suci",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Olahraga",
+    "ringkasan": "Seni bela diri Muhammadiyah yang menekankan disiplin berlatih.",
+    "deskripsi": "Tapak Suci memperkenalkan pencak silat dalam lingkungan perguruan Muhammadiyah. Kegiatan ini menghubungkan latihan kebugaran dengan ketekunan, pengendalian diri, dan rasa hormat kepada sesama peserta.",
+    "urutan": 8,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "sport.svg"
+  },
+  {
+    "nama": "Bola Voli",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Olahraga",
+    "ringkasan": "Latihan bermain bola voli dan membangun kerja sama di lapangan.",
+    "deskripsi": "Permainan voli mengharuskan pemain mengatur serangan dan bertahan bersama. Siswa mengenal keterampilan servis, operan, dan bendungan sambil belajar membaca posisi teman satu tim.",
+    "urutan": 9,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "sport.svg"
+  },
+  {
+    "nama": "Futsal",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Olahraga",
+    "ringkasan": "Permainan beregu untuk melatih strategi dan sportivitas.",
+    "deskripsi": "Di lapangan futsal, pilihan mengoper dan bergerak tanpa bola memengaruhi permainan seluruh tim. Kegiatan ini memberi siswa ruang untuk mengasah koordinasi dan belajar menghormati lawan bermain.",
+    "urutan": 10,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "sport.svg"
+  },
+  {
+    "nama": "Jurnalistik",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Bahasa dan seni",
+    "ringkasan": "Menulis laporan dan mendokumentasikan peristiwa di lingkungan sekolah.",
+    "deskripsi": "Siswa berlatih melihat sebuah kegiatan sebagai bahan berita, memilih informasi yang penting, dan menyusunnya agar mudah dipahami pembaca. Kegiatan jurnalistik sekolah berfokus pada tulisan dan liputan.",
+    "urutan": 11,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "news.svg"
+  },
+  {
+    "nama": "Panahan",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Olahraga",
+    "ringkasan": "Cabang olahraga yang menuntut konsentrasi, ketelitian, dan ketenangan.",
+    "deskripsi": "Panahan tercantum sebagai salah satu pilihan olahraga di SMAMDAKRA. Siswa yang tertarik pada olahraga individu dapat mengenal disiplin latihan dan menjaga fokus selama berkegiatan.",
+    "urutan": 12,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "sport.svg"
+  },
+  {
+    "nama": "Palang Merah Remaja",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Sosial",
+    "ringkasan": "Kegiatan kepalangmerahan yang menumbuhkan kepedulian terhadap sesama.",
+    "deskripsi": "PMR memperkenalkan pertolongan pertama dan kegiatan sosial. Siswa belajar memperhatikan keadaan orang di sekitar mereka dan bekerja bersama ketika ada teman yang membutuhkan bantuan.",
+    "urutan": 13,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "community.svg"
+  },
+  {
+    "nama": "Tari Saman",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Bahasa dan seni",
+    "ringkasan": "Seni tari Aceh yang bertumpu pada ritme dan kekompakan kelompok.",
+    "deskripsi": "Dalam Tari Saman, ketepatan gerak setiap penari berkaitan dengan gerak anggota kelompok lain. Melalui kegiatan seni ini siswa mengenal salah satu tradisi Aceh sambil membangun kepekaan terhadap irama.",
+    "urutan": 14,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "community.svg"
+  },
+  {
+    "nama": "Karya Ilmiah Remaja",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Sains",
+    "ringkasan": "Meneliti, menyusun argumen, dan menyampaikan hasil secara ilmiah.",
+    "deskripsi": "KIR menjadi ruang bagi siswa yang senang mengajukan pertanyaan dan mencari jawaban berbasis bukti. Kegiatan diarahkan pada keterampilan meneliti dan menyampaikan hasilnya, baik lewat karya tulis maupun presentasi.",
+    "urutan": 15,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "science.svg"
+  },
+  {
+    "nama": "Panjat Tebing",
+    "kategori": "Ekstrakurikuler",
+    "bidang": "Olahraga",
+    "ringkasan": "Mengenal olahraga panjat pada medan vertikal.",
+    "deskripsi": "Sekolah memasukkan panjat tebing ke dalam pilihan pengembangan minat olahraga. Peserta mengenal ciri kegiatan panjat pada dinding buatan dan medan batuan serta pentingnya perhatian pada keselamatan.",
+    "urutan": 16,
+    "sumber_url": "https://smamdakra.sch.id/esktrakurikuler/",
+    "ilustrasi": "sport.svg"
+  }
+]

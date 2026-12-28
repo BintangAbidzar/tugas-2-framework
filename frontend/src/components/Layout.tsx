@@ -1,109 +1,103 @@
-import { ExternalLink, Menu, X, UserRound, Phone, Mail, MapPin } from "lucide-react";
-import { useState, type ReactNode, useEffect, useRef } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { ArrowUp, ArrowUpRight, ChevronDown, Globe, Mail, MapPin, Menu, Phone, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSchool } from "../context/useSchool";
 import { getAccessToken } from "../lib/api";
 
-const NAV_ITEMS = [
-  { to: "/", label: "Beranda" },
-  { to: "/profil", label: "Profil" },
-  { to: "/layanan", label: "Layanan" },
-  { to: "/berita", label: "Berita" },
-  { to: "/agenda", label: "Agenda" },
-  { to: "/kontak", label: "Kontak" },
+const groups = [
+  { name: "Profil", paths: ["/profil", "/struktur"], links: [["Tentang sekolah","/profil"], ["Sejarah","/profil#sejarah"], ["Visi dan misi","/profil#visi-misi"], ["Struktur organisasi","/struktur"], ["Fasilitas","/profil#fasilitas"]] },
+  { name: "Program", paths: ["/layanan"], links: [["Program unggulan","/layanan"], ["Ekstrakurikuler","/layanan?kategori=Ekstrakurikuler"]] },
+  { name: "Informasi", paths: ["/berita","/agenda","/galeri"], links: [["Berita","/berita"], ["Agenda","/agenda"], ["Galeri","/galeri"]] },
 ];
 
-export function Layout({ children }: { children: ReactNode }) {
-  const { profil, tautan, loading, linksFailed, reload } = useSchool();
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const loggedIn = Boolean(getAccessToken());
-  const { pathname } = useLocation();
-  const name = profil?.nama || "SD Muhammadiyah 19 Kemlayan";
-  const phone = profil?.telepon || "0271638969";
-  const email = profil?.email || "sdmuhammadiyah19kemlayan@yahoo.co.id";
-  const address = profil?.alamat || "Jalan Bedoyo Nomor 12, Kel. Kemlayan, Kec. Serengan, Kota Surakarta, Jawa Tengah";
+export function AdmissionLink({ className = "pub-btn gold", label = "Informasi SPMB" }: { className?: string; label?: string }) {
+  const { profil, tautan } = useSchool();
+  const url = profil?.spmb_url || tautan.find(link => link.jenis === "spmb")?.url;
+  return url
+    ? <a className={className} href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={17}/></a>
+    : <Link className={className} to="/kontak">{label}<ArrowUpRight size={17}/></Link>;
+}
 
+function Brand() {
+  const { profil } = useSchool();
+  return <Link to="/" className="school-brand" aria-label={(profil?.nama_singkat || "Sekolah") + ", beranda"}>
+    <img src="/logo-muhammadiyah.svg" alt="Logo Muhammadiyah" width="44" height="44" />
+    <span><strong>{profil?.nama_singkat || "Portal sekolah"}</strong><small>{profil?.nama}</small></span>
+  </Link>;
+}
+
+export function Layout() {
+  const { profil, tautan, linksFailed, reload } = useSchool();
+  const { pathname, hash, search } = useLocation();
+  const [open, setOpen] = useState("");
+  const [scrolled, setScrolled] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const desktopNav = useRef<HTMLElement>(null);
+  const social = tautan.filter(item => item.jenis === "sosial");
+  const socialName = (name: string) => name.split(/\s+[–|—-]\s+|\s+resmi|\s+sekolah|\s+SMAM/i)[0];
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
-
-  const contacts = (
-    <>
-      <a href={`tel:${phone}`}><Phone size={15} aria-hidden />{phone === "0271638969" ? "(0271) 638969" : phone}</a>
-      <a href={`mailto:${email}`}><Mail size={16} aria-hidden /><span>{email}</span></a>
-    </>
-  );
-
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
-      <div className="utility">
-        <div className="wrap">
-          {contacts}
-          <span className="ml-auto">NPSN {profil?.nilai_angka_2 || "20328179"}</span>
-        </div>
-      </div>
-      <header className="masthead"
-        onKeyDown={(event) => {
-          if (open && event.key === "Escape") {
-            setOpen(false);
-            toggle.current?.focus();
-          }
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-        }}>
-        <div className="wrap">
-          <Link to="/" className="brand" onClick={() => setOpen(false)}>
-            <img src="/logo-muhammadiyah.svg" alt="" width="56" height="56" />
-            <span>{name}</span>
-          </Link>
-          <button type="button" ref={toggle} className="menu-toggle" aria-controls="main-nav"
-            aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open}
-            onClick={() => setOpen(!open)}>
-            {open ? <X aria-hidden /> : <Menu aria-hidden />}
-          </button>
-          <nav id="main-nav" aria-label="Navigasi utama" data-open={open}>
-            {NAV_ITEMS.map(({ to, label }) => (
-              <NavLink key={to} to={to} end={to === "/"} onClick={() => setOpen(false)}>{label}</NavLink>
-            ))}
-            <Link className="staff" to={loggedIn ? "/kelola" : "/masuk"} onClick={() => setOpen(false)}>
-              <UserRound size={18} aria-hidden />{loggedIn ? "Kelola" : "Masuk Staf"}
-            </Link>
-          </nav>
-        </div>
-      </header>
-      <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
-      <footer className="colophon">
-        <div className="wrap">
-          <div className="footer-info">
-            <section>
-              <h2>{name}</h2>
-              <address>
-                <p className="flex items-start gap-2"><MapPin size={17} aria-hidden />{address}</p>
-                {contacts}
-              </address>
-            </section>
-            <nav aria-label="Navigasi bawah">
-              <h2>Menu sekolah</h2>
-              {NAV_ITEMS.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
-            </nav>
-            <section>
-              <h2>Tautan terkait</h2>
-              {loading ? <p>Memuat tautan...</p> : tautan.length ? tautan.map((item) => (
-                <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer">
-                  {item.nama}<ExternalLink size={14} aria-hidden />
-                </a>
-              )) : linksFailed ? <button type="button" onClick={reload}>Muat ulang tautan</button> : <p>Belum ada tautan.</p>}
-            </section>
-          </div>
-          <div className="credits">
-            <p>Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework, bukan website resmi SD Muhammadiyah 19 Kemlayan.</p>
-            <p>Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via Wikimedia Commons, lisensi CC BY-SA 4.0</p>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+    const scroll = () => setScrolled(window.scrollY > 500);
+    scroll();
+    window.addEventListener("scroll", scroll, { passive: true });
+    const outside = (event: PointerEvent) => { if (!desktopNav.current?.contains(event.target as Node)) setOpen(""); };
+    document.addEventListener("pointerdown", outside);
+    return () => { window.removeEventListener("scroll",scroll); document.removeEventListener("pointerdown", outside); };
+  }, []);
+  useEffect(() => {
+    if (!hash) { window.scrollTo({ top: 0, behavior: "instant" }); return; }
+    const target = () => document.getElementById(hash.slice(1));
+    if (target()) { target()?.scrollIntoView(); return; }
+    const observer = new MutationObserver(() => { if (target()) { target()?.scrollIntoView(); observer.disconnect(); } });
+    observer.observe(document.body,{ childList:true, subtree:true });
+    return () => observer.disconnect();
+  }, [pathname, hash, search]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    drawer.current?.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [drawerOpen]);
+  const closeDrawer = () => { drawer.current?.close(); setDrawerOpen(false); };
+  const onNav = () => { setOpen(""); closeDrawer(); };
+  const linkClasses = ({isActive}:{isActive:boolean}) => isActive ? "active" : "";
+  return <div className="public-site">
+    <a href="#main-content" className="skip-link">Langsung ke konten</a>
+    <div className="utility-bar"><div className="wrap"><div className="utility-contact">
+      {profil?.alamat && <Link to="/kontak" title={profil.alamat}><MapPin size={13}/><span>{profil.alamat}</span></Link>}
+      {profil?.email && <a href={"mailto:"+profil.email}><Mail size={13}/>{profil.email}</a>}
+      {profil?.telepon && <a href={"tel:"+profil.telepon}><Phone size={13}/>{profil.telepon}</a>}
+    </div><div className="utility-social">{social.slice(0,2).map(item=><a key={item.id} href={item.url} target="_blank" rel="noreferrer">{socialName(item.nama)}<ArrowUpRight size={11}/></a>)}</div></div></div>
+    <header className="masthead"><div className="wrap">
+      <Brand/><nav className="desktop-nav" ref={desktopNav} aria-label="Navigasi utama" onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) setOpen("");}} onKeyDown={e=>{
+        if(e.key==="Escape" && open) { desktopNav.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus(); setOpen(""); }
+      }}>
+        <NavLink end to="/" className={linkClasses} onClick={onNav}>Beranda</NavLink>
+        {groups.map(group=><div className="drop-wrap" key={group.name}>
+          <button type="button" className={group.paths.some(path=>pathname.startsWith(path)) ? "active" : ""} aria-expanded={open===group.name} aria-controls={"nav-"+group.name}
+            onClick={()=>setOpen(open===group.name ? "" : group.name)}>{group.name}<ChevronDown size={15}/></button>
+          {open===group.name && <div id={"nav-"+group.name} className="drop-list">{group.links.map(([label,path])=><Link key={path} to={path} onClick={onNav}>{label}</Link>)}</div>}
+        </div>)}
+        <NavLink to="/kontak" className={linkClasses} onClick={onNav}>Kontak</NavLink>
+      </nav>
+      <div className="nav-actions"><AdmissionLink className="pub-btn primary nav-spmb"/><button className="mobile-toggle" type="button" aria-label="Buka menu" aria-expanded={drawerOpen} onClick={()=>setDrawerOpen(true)}><Menu/></button></div>
+    </div></header>
+    <dialog ref={drawer} className="mobile-drawer" onCancel={closeDrawer} onClose={()=>setDrawerOpen(false)} onClick={e=>{if(e.target===e.currentTarget)closeDrawer();}}>
+      <div><div className="drawer-head"><strong>Menu sekolah</strong><button autoFocus aria-label="Tutup menu" onClick={closeDrawer}><X/></button></div>
+      <nav aria-label="Navigasi ponsel"><Link to="/" onClick={onNav}>Beranda</Link>{groups.map(group=><details key={group.name}><summary>{group.name}<ChevronDown size={16}/></summary>
+      {group.links.map(([label,path])=><Link to={path} key={path} onClick={onNav}>{label}</Link>)}</details>)}<Link to="/kontak" onClick={onNav}>Kontak</Link></nav><AdmissionLink className="pub-btn primary"/></div>
+    </dialog>
+    <main id="main-content" tabIndex={-1} key={pathname}><Outlet/></main>
+    <footer className="school-footer"><div className="wrap">
+      <div className="footer-grid"><div><Brand/>{profil?.tentang && <p className="footer-about">{profil.tentang.split(/(?<=\.)\s/)[0]}</p>}</div>
+      <div><h2>Jelajahi</h2><Link to="/profil">Profil sekolah</Link><Link to="/layanan">Program</Link><Link to="/berita">Berita</Link><Link to="/agenda">Agenda</Link><Link to="/galeri">Galeri</Link><Link to={getAccessToken()?"/kelola":"/masuk"}>Ruang pengurus</Link></div>
+      <div><h2>Hubungi sekolah</h2>{profil?.alamat && <p>{profil.alamat}</p>}{profil?.email && <a href={"mailto:"+profil.email}>{profil.email}</a>}{profil?.telepon && <a href={"tel:"+profil.telepon}>{profil.telepon}</a>}<Link to="/kontak">Formulir kontak</Link></div>
+      <div><h2>Tautan terkait</h2>{tautan.map(item=><a key={item.id} href={item.url} target="_blank" rel="noreferrer">{item.nama}<ArrowUpRight size={13}/></a>)}{linksFailed && <button onClick={reload}><Globe size={14}/> Muat ulang tautan</button>}</div></div>
+      <div className="footer-note"><p>Website ini dibuat untuk tugas kuliah Pemrograman Web berbasis Framework dan bukan merupakan website resmi {profil?.nama || "sekolah ini"}.</p>
+      <p>Logo Muhammadiyah: K. H. Siradj Dahlan, vektor oleh Hibensis, via <a href="https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Ilustrasi editorial dibuat untuk proyek ini.</p></div>
+      <div className="footer-end"><span>© {new Date().getFullYear()} · {profil?.nama_singkat || "Portal sekolah"}</span><button onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})}>Kembali ke atas <ArrowUp size={15}/></button></div>
+    </div></footer>
+    {scrolled && <button className="back-top" aria-label="Kembali ke atas halaman" onClick={()=>window.scrollTo(0,0)}><ArrowUp size={17}/></button>}
+  </div>;
 }

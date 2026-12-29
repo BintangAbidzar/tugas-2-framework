@@ -11,27 +11,30 @@ import { LayananDetailPage } from "./pages/LayananDetailPage";
 import { LayananListPage } from "./pages/LayananListPage";
 import { MasukPage } from "./pages/MasukPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { ProfilPage } from "./pages/ProfilPage";
+import { ProfilPage, StrukturPage } from "./pages/ProfilPage";
+import { GaleriPage } from "./pages/GaleriPage";
 
 export function App() {
   return (
     <BrowserRouter>
       <SchoolProvider>
-        <Layout>
-          <Routes>
+        <Routes>
+          <Route element={<Layout />}>
             <Route path="/" element={<BerandaPage />} />
             <Route path="/profil" element={<ProfilPage />} />
+            <Route path="/struktur" element={<StrukturPage />} />
+            <Route path="/galeri" element={<GaleriPage />} />
             <Route path="/layanan" element={<LayananListPage />} />
             <Route path="/layanan/:slug" element={<LayananDetailPage />} />
             <Route path="/berita" element={<BeritaListPage />} />
             <Route path="/berita/:slug" element={<BeritaDetailPage />} />
             <Route path="/agenda" element={<AgendaPage />} />
             <Route path="/kontak" element={<KontakPage />} />
-            <Route path="/masuk" element={<MasukPage />} />
-            <Route path="/kelola" element={<KelolaPage />} />
             <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Layout>
+          </Route>
+          <Route path="/masuk" element={<MasukPage />} />
+          <Route path="/kelola" element={<KelolaPage />} />
+        </Routes>
       </SchoolProvider>
     </BrowserRouter>
   );

@@ -3,11 +3,12 @@ import { useState, type FormEvent } from "react";
 import { useSchool } from "../context/useSchool";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { ApiError, apiFetch } from "../lib/api";
-import { fallbackText } from "../lib/format";
+import { PageHeader, SourceLink } from "../components/PublicUI";
+import { LoadingState, ErrorState } from "../components/StateBlocks";
 import type { FieldErrors, PesanMasuk } from "../types/api";
 
 export function KontakPage() {
-  const { profil } = useSchool();
+  const { profil, loading, error, reload } = useSchool();
   const [nama, setNama] = useState("");
   const [email, setEmail] = useState("");
   const [subjek, setSubjek] = useState("");
@@ -19,8 +20,8 @@ export function KontakPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useDocumentMeta(
-    "Kontak | SD Muhammadiyah 19 Kemlayan",
-    "Alamat resmi, nomor telepon, email, jam layanan, dan formulir pesan SD Muhammadiyah 19 Kemlayan.",
+    "Kontak sekolah",
+    "Alamat resmi, nomor telepon, email, jam layanan, dan formulir pesan sekolah.",
   );
 
   const handleSubmit = async (e: FormEvent) => {
@@ -39,7 +40,9 @@ export function KontakPage() {
       setEmail("");
       setSubjek("");
       setPesan("");
-      setSuccessMessage("Pesan Anda telah berhasil dikirim. Terima kasih telah menghubungi kami.");
+      setSuccessMessage(
+        "Pesan Anda telah berhasil dikirim. Terima kasih telah menghubungi kami.",
+      );
     } catch (err) {
       if (err instanceof ApiError) {
         if (Object.keys(err.fieldErrors).length > 0) {
@@ -55,188 +58,117 @@ export function KontakPage() {
     }
   };
 
+  const controls = [
+    { key: "nama", label: "Nama", value: nama, set: setNama, min: 2 },
+    { key: "email", label: "Email", value: email, set: setEmail, min: 3 },
+    { key: "subjek", label: "Subjek", value: subjek, set: setSubjek, min: 5 },
+    { key: "pesan", label: "Pesan", value: pesan, set: setPesan, min: 20 },
+  ];
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <header className="mb-10 border-b border-stone-300 pb-8">
-        <p className="font-mono text-xs font-medium tracking-wider text-[#0B4F3A] uppercase">
-          Sekretariat sekolah
-        </p>
-        <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl">
-          Hubungi Sekolah
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E] sm:text-base">
-          Hubungi kami lewat telepon, email, atau formulir pesan.
-        </p>
-      </header>
-
-      <div className="grid gap-8 lg:grid-cols-12">
-        <aside className="lg:col-span-5">
-          <div className="rounded-lg bg-soft-green p-6 sm:p-8">
-            <h2 className="font-serif text-2xl font-bold">
-              Alamat dan Kontak
-            </h2>
-            <dl className="mt-6 divide-y divide-stone-200 border-t border-stone-200 text-sm">
-              <div className="py-3.5">
-                <dt className="font-mono text-[11px] tracking-wider text-[#57534E] uppercase">
-                  Alamat
-                </dt>
-                <dd className="mt-1 leading-relaxed text-[#1C1917]">
-                  {profil?.alamat ||
-                    "Jalan Bedoyo Nomor 12, Kel. Kemlayan, Kec. Serengan, Kota Surakarta, Jawa Tengah"}
-                </dd>
-              </div>
-              <div className="py-3.5">
-                <dt className="font-mono text-[11px] tracking-wider text-[#57534E] uppercase">
-                  Telepon
-                </dt>
-                <dd className="mt-1 font-mono text-sm text-[#1C1917] tabular-nums">
-                  <a className="inline-flex items-center underline" href={`tel:${profil?.telepon || "0271638969"}`}>
-                    {profil?.telepon || "0271638969"}
-                  </a>
-                </dd>
-              </div>
-              <div className="py-3.5">
-                <dt className="font-mono text-[11px] tracking-wider text-[#57534E] uppercase">
-                  Email
-                </dt>
-                <dd className="mt-1 break-all text-[#1C1917]">
-                  <a className="inline-flex items-center underline" href={`mailto:${profil?.email || "sdmuhammadiyah19kemlayan@yahoo.co.id"}`}>
-                    {profil?.email || "sdmuhammadiyah19kemlayan@yahoo.co.id"}
-                  </a>
-                </dd>
-              </div>
-              <div className="pt-3.5">
-                <dt className="font-mono text-[11px] tracking-wider text-[#57534E] uppercase">
-                  Jam Layanan
-                </dt>
-                <dd className="mt-1 text-[#57534E]">{fallbackText(profil?.jam_layanan)}</dd>
-              </div>
-            </dl>
-          </div>
+    <>
+      <PageHeader
+        section="Kontak"
+        title="Hubungi sekolah"
+        description={profil?.nama}
+      />
+      <div className="wrap section-space contact-layout">
+        <aside>
+          {loading ? (
+            <LoadingState />
+          ) : error || !profil ? (
+            <ErrorState
+              message="Kontak sekolah belum tersedia."
+              onRetry={reload}
+            />
+          ) : (
+            <>
+              <h2>Sekretariat</h2>
+              <p>{profil.alamat}</p>
+              <SourceLink url={profil.maps_url}>Buka Google Maps</SourceLink>
+              <dl className="facts-list">
+                <div>
+                  <dt>Telepon</dt>
+                  <dd>
+                    {profil.telepon ? (
+                      <a href={"tel:" + profil.telepon.replace(/[^+0-9]/g, "")}>
+                        {profil.telepon}
+                      </a>
+                    ) : (
+                      "Belum tersedia"
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>
+                    {profil.email ? (
+                      <a href={"mailto:" + profil.email}>{profil.email}</a>
+                    ) : (
+                      "Belum tersedia"
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Jam layanan</dt>
+                  <dd>{profil.jam_layanan || "Belum dipublikasikan"}</dd>
+                </div>
+              </dl>
+              <img
+                src="/art/campus.svg"
+                alt="Ilustrasi lingkungan sekolah"
+                loading="lazy"
+              />
+            </>
+          )}
         </aside>
-
-        <div className="lg:col-span-7 lg:pl-10">
-          <h2 className="mt-1.5 font-serif text-2xl font-bold text-[#1C1917]">Kirim Pesan</h2>
-
+        <form onSubmit={handleSubmit} className="contact-form">
+          <h2>Kirim pesan</h2>
+          {controls.map((c) => {
+            const props = {
+              id: c.key,
+              name: c.key,
+              value: c.value,
+              required: true,
+              minLength: c.min,
+              "aria-invalid": Boolean(fieldErrors[c.key]),
+              "aria-describedby": c.key + "-help",
+              onChange: (
+                e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+              ) => c.set(e.target.value),
+            };
+            return (
+              <div key={c.key}>
+                <label htmlFor={c.key}>{c.label}</label>
+                {c.key === "pesan" ? (
+                  <textarea rows={6} {...props} />
+                ) : (
+                  <input
+                    type={c.key === "email" ? "email" : "text"}
+                    {...props}
+                  />
+                )}
+                <small
+                  id={c.key + "-help"}
+                  role={fieldErrors[c.key] ? "alert" : undefined}
+                >
+                  {fieldErrors[c.key]?.join(" ") ||
+                    (c.key === "pesan" ? "Minimal 20 karakter." : "")}
+                </small>
+              </div>
+            );
+          })}
+          {generalError && <p role="alert">{generalError}</p>}
           {successMessage && (
-            <div
-              role="status"
-              className="mt-5 flex items-start gap-3 rounded-sm border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
-            >
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-              <span>{successMessage}</span>
-            </div>
+            <p role="status">
+              <CheckCircle2 size={18} /> {successMessage}
+            </p>
           )}
-
-          {generalError && (
-            <div
-              role="alert"
-              className="mt-5 rounded-sm border border-red-300 bg-red-50 p-4 text-sm text-red-800"
-            >
-              {generalError}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            <div>
-              <label htmlFor="kontak-nama" className="block text-sm font-semibold text-[#1C1917]">
-                Nama Lengkap
-              </label>
-              <input
-                id="kontak-nama"
-                type="text"
-                value={nama}
-                onChange={(e) => setNama(e.target.value)}
-                required
-                aria-invalid={Boolean(fieldErrors.nama)}
-                aria-describedby={fieldErrors.nama ? "kontak-nama-error" : undefined}
-                className="mt-1.5 min-h-11 w-full rounded-sm border border-stone-300 px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#0B4F3A]"
-                placeholder="Nama Anda"
-              />
-              {fieldErrors.nama && (
-                <p id="kontak-nama-error" className="mt-1.5 text-xs font-medium text-red-700">
-                  {fieldErrors.nama.join(" ")}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="kontak-email" className="block text-sm font-semibold text-[#1C1917]">
-                Alamat Email
-              </label>
-              <input
-                id="kontak-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? "kontak-email-error" : undefined}
-                className="mt-1.5 min-h-11 w-full rounded-sm border border-stone-300 px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#0B4F3A]"
-                placeholder="nama@contoh.com"
-              />
-              {fieldErrors.email && (
-                <p id="kontak-email-error" className="mt-1.5 text-xs font-medium text-red-700">
-                  {fieldErrors.email.join(" ")}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="kontak-subjek" className="block text-sm font-semibold text-[#1C1917]">
-                Subjek
-              </label>
-              <input
-                id="kontak-subjek"
-                type="text"
-                value={subjek}
-                onChange={(e) => setSubjek(e.target.value)}
-                required
-                aria-invalid={Boolean(fieldErrors.subjek)}
-                aria-describedby={fieldErrors.subjek ? "kontak-subjek-error" : undefined}
-                className="mt-1.5 min-h-11 w-full rounded-sm border border-stone-300 px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#0B4F3A]"
-                placeholder="Minimal 5 karakter"
-              />
-              {fieldErrors.subjek && (
-                <p id="kontak-subjek-error" className="mt-1.5 text-xs font-medium text-red-700">
-                  {fieldErrors.subjek.join(" ")}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="kontak-pesan" className="block text-sm font-semibold text-[#1C1917]">
-                Isi Pesan
-              </label>
-              <textarea
-                id="kontak-pesan"
-                rows={5}
-                value={pesan}
-                onChange={(e) => setPesan(e.target.value)}
-                required
-                aria-invalid={Boolean(fieldErrors.pesan)}
-                aria-describedby={fieldErrors.pesan ? "kontak-pesan-error" : undefined}
-                className="mt-1.5 w-full rounded-sm border border-stone-300 px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#0B4F3A]"
-                placeholder="Tulis pesan Anda (minimal 20 karakter)..."
-              />
-              {fieldErrors.pesan && (
-                <p id="kontak-pesan-error" className="mt-1.5 text-xs font-medium text-red-700">
-                  {fieldErrors.pesan.join(" ")}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#0B4F3A] px-6 py-2.5 text-sm font-semibold text-[#FAF8F5] transition hover:bg-[#083D2D] disabled:opacity-60"
-            >
-              <Send className="h-4 w-4" />
-              <span>{submitting ? "Mengirim..." : "Kirim Pesan"}</span>
-            </button>
-          </form>
-        </div>
+          <button disabled={submitting} className="pub-btn primary">
+            {submitting ? "Mengirim…" : "Kirim pesan"}
+            <Send size={16} />
+          </button>
+        </form>
       </div>
-    </div>
+    </>
   );
 }

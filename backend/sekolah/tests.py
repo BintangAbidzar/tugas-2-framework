@@ -208,6 +208,10 @@ class SekolahAPITests(APITestCase):
         self.assertEqual(dup.slug, "penerimaan-murid-baru-2")
 
     def test_agenda_filter_akan_datang_dan_selesai(self):
+        root_res = self.client.get("/")
+        self.assertEqual(root_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(root_res.json().get("status"), "ok")
+
         datang = self.client.get("/api/agenda/?waktu=akan-datang")
         self.assertEqual(datang.status_code, status.HTTP_200_OK)
         self.assertEqual(
@@ -382,6 +386,7 @@ class SekolahAPITests(APITestCase):
         for _ in range(5):
             self.assertEqual(self.client.post("/api/pesan/", payload, format="json").status_code, 201)
         self.assertEqual(self.client.post("/api/pesan/", payload, format="json").status_code, 429)
+        cache.clear()
         self.assertEqual(self.client.get("/api/pesan/").status_code, 405)
         self.client.force_authenticate(self.staff_user)
         message = PesanMasuk.objects.first()

@@ -1,5 +1,5 @@
 import { ArrowUp, ArrowUpRight, ChevronDown, Globe, Mail, MapPin, Menu, Phone, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSchool } from "../context/useSchool";
 import { getAccessToken } from "../lib/api";
@@ -26,7 +26,7 @@ function Brand() {
   </Link>;
 }
 
-export function Layout() {
+export function Layout({ children }: PropsWithChildren<{}>) {
   const { profil, tautan, linksFailed, reload } = useSchool();
   const { pathname, hash, search } = useLocation();
   const [open, setOpen] = useState("");
@@ -88,7 +88,7 @@ export function Layout() {
       <nav aria-label="Navigasi ponsel"><Link to="/" onClick={onNav}>Beranda</Link>{groups.map(group=><details key={group.name}><summary>{group.name}<ChevronDown size={16}/></summary>
       {group.links.map(([label,path])=><Link to={path} key={path} onClick={onNav}>{label}</Link>)}</details>)}<Link to="/kontak" onClick={onNav}>Kontak</Link></nav><AdmissionLink className="pub-btn primary"/></div>
     </dialog>
-    <main id="main-content" tabIndex={-1} key={pathname}><Outlet/></main>
+    <main id="main-content" tabIndex={-1} key={pathname}>{children || <Outlet/>}</main>
     <footer className="school-footer"><div className="wrap">
       <div className="footer-grid"><div><Brand/>{profil?.tentang && <p className="footer-about">{profil.tentang.split(/(?<=\.)\s/)[0]}</p>}</div>
       <div><h2>Jelajahi</h2><Link to="/profil">Profil sekolah</Link><Link to="/layanan">Program</Link><Link to="/berita">Berita</Link><Link to="/agenda">Agenda</Link><Link to="/galeri">Galeri</Link><Link to={getAccessToken()?"/kelola":"/masuk"}>Ruang pengurus</Link></div>

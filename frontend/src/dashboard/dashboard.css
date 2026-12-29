@@ -1,0 +1,9 @@
+/* Dashboard styles */
+.dashboard-wrap { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+.dashboard-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.dashboard-card { background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 8px; padding: 1.25rem; }
+.dashboard-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.dashboard-table th, .dashboard-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border, #e2e8f0); }
+.dashboard-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 500; cursor: pointer; }
+.dashboard-btn.primary { background: var(--primary, #0f766e); color: #fff; border: none; }
+.dashboard-modal { background: rgba(0,0,0,0.5); position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }

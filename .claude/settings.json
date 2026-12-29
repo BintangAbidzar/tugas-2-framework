@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py showmigrations)",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.contrib.auth import get_user_model; print\\('Superuser count:', get_user_model\\(\\).objects.filter\\(is_superuser=True\\).count\\(\\)\\)\")",
+      "Bash(vercel env *)",
+      "Bash(vercel link *)",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.contrib.auth import get_user_model; print\\('Users:', list\\(get_user_model\\(\\).objects.values_list\\('username', flat=True\\)\\)\\)\")",
+      "Bash(python manage.py shell -c \"from django.contrib.auth import get_user_model; User = get_user_model\\(\\); User.objects.create_superuser\\('admin', 'admin@smamdakra.sch.id', 'AdminSmamdakra2026!'\\)\")",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.contrib.auth import get_user_model; print\\('Superusers:', list\\(get_user_model\\(\\).objects.filter\\(is_superuser=True\\).values_list\\('username', flat=True\\)\\)\\)\")",
+      "Bash(vercel logs *)",
+      "Bash(python manage.py migrate --plan)",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.db import connection; print\\('Tables:', connection.introspection.table_names\\(\\)\\)\")",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.db import connection; print\\('DB Name:', connection.settings_dict['NAME']\\); print\\('DB Host:', connection.settings_dict['HOST']\\)\")",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.contrib.auth import get_user_model; print\\('Users in active DB:', list\\(get_user_model\\(\\).objects.values_list\\('username', flat=True\\)\\)\\)\")",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.core.files.storage import default_storage; print\\('Storage backend:', type\\(default_storage\\).__name__\\); print\\('S3 Enabled:', getattr\\(default_storage, 'bucket_name', 'Local'\\)\\)\")",
+      "Bash(python -c \"import os; print\\('AWS_STORAGE_BUCKET_NAME:', bool\\(os.environ.get\\('AWS_STORAGE_BUCKET_NAME'\\)\\)\\); print\\('AWS_ACCESS_KEY_ID:', bool\\(os.environ.get\\('AWS_ACCESS_KEY_ID'\\)\\)\\); print\\('AWS_SECRET_ACCESS_KEY:', bool\\(os.environ.get\\('AWS_SECRET_ACCESS_KEY'\\)\\)\\); print\\('AWS_S3_ENDPOINT_URL:', bool\\(os.environ.get\\('AWS_S3_ENDPOINT_URL'\\)\\)\\); print\\('AWS_S3_REGION_NAME:', bool\\(os.environ.get\\('AWS_S3_REGION_NAME'\\)\\)\\)\")",
+      "Bash(python -c \"from django.conf import settings; import os; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); import django; django.setup\\(\\); from django.core.files.storage import storages; print\\('Default storage backend:', storages['default'].__class__.__name__\\)\")",
+      "Bash(python -c \"import os, django; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'config.settings'\\); django.setup\\(\\); from django.core.files.storage import default_storage; from django.core.files.base import ContentFile; name = default_storage.save\\('test_upload.txt', ContentFile\\(b'hello supabase storage'\\)\\); print\\('Saved filename:', name\\); print\\('Exists:', default_storage.exists\\(name\\)\\); print\\('URL:', default_storage.url\\(name\\)\\); default_storage.delete\\(name\\)\")",
+      "Bash(vercel redeploy *)",
+      "Bash(vercel --prod --yes)",
+      "Bash(vercel --prod --yes --cwd backend)",
+      "Bash(vercel deploy *)",
+      "Bash(npm --prefix frontend run build)",
+      "Bash(npm run *)"
+    ]
+  }
+}

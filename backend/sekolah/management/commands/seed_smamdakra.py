@@ -89,7 +89,14 @@ class Command(BaseCommand):
 
         if not existing_school:
             # A fresh instance resets fields omitted by the new school (old uploads, counts, etc.).
-            Profil(pk=profil.pk if profil else None, **profile_data).save()
+            replacement = Profil(**profile_data)
+            if profil:
+                for field in Profil._meta.concrete_fields:
+                    if not field.primary_key:
+                        setattr(profil, field.attname, getattr(replacement, field.attname))
+                profil.save()
+            else:
+                replacement.save()
             summary["profil"] += 1
         elif options["update"]:
             for field, value in profile_data.items():

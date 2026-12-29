@@ -1,0 +1,17 @@
+.git/
+.local/
+.claude/
+images/
+docs/
+backups/
+**/.venv/
+**/node_modules/
+**/.env*
+**/.vercel/
+**/__pycache__/
+**/*.sqlite3
+**/media/
+**/staticfiles/
+**/dist/
+**/*.dump
+**/*.pgdump

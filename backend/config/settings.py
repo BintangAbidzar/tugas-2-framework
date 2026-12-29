@@ -92,8 +92,10 @@ if DATABASE_URL:
         DATABASE_URL,
         conn_max_age=0,
     )
-    # Supabase Transaction Pooler (PgBouncer) compatibility
-    db_config["OPTIONS"] = {"options": "-c client_min_messages=warning"}
+    # Preserve SSL and connection options supplied by DATABASE_URL.
+    if db_config["ENGINE"] == "django.db.backends.postgresql":
+        db_config.setdefault("OPTIONS", {}).setdefault("prepare_threshold", None)
+        db_config["DISABLE_SERVER_SIDE_CURSORS"] = True
     DATABASES = {"default": db_config}
 else:
     DATABASES = {
@@ -139,7 +141,10 @@ if USE_S3_STORAGE:
     AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME", "auto")
     AWS_S3_CUSTOM_DOMAIN = os.environ.get("AWS_S3_CUSTOM_DOMAIN", "") or None
     AWS_DEFAULT_ACL = None
-    AWS_QUERYSTRING_AUTH = False
+    AWS_QUERYSTRING_AUTH = os.environ.get("AWS_QUERYSTRING_AUTH", "True").lower() in ("true", "1", "yes")
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_S3_ADDRESSING_STYLE = "path" if AWS_S3_ENDPOINT_URL else "auto"
+    AWS_S3_FILE_OVERWRITE = False
 
     STORAGES = {
         "default": {

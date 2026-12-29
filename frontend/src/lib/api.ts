@@ -1,7 +1,7 @@
 import type { FieldErrors, TokenResponse } from "../types/api";
 
 const rawBaseUrl = import.meta.env.VITE_API_URL || "";
-export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");
+export const API_BASE_URL = rawBaseUrl.trim().replace(/\/+$/, "").replace(/\/api$/, "");
 
 const ACCESS_KEY = "portal_access_token";
 const REFRESH_KEY = "portal_refresh_token";

@@ -16,6 +16,16 @@ DEBUG = os.environ.get("DEBUG", "True").lower() in ("1", "true", "yes")
 
 SECRET_KEY = signing_key(BASE_DIR, DEBUG)
 
+if os.environ.get("TRUST_HTTPS_PROXY") == "True":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Share throttle counters between the Gunicorn workers on this host.
+if os.environ.get("THROTTLE_CACHE_DIR"):
+    CACHES = {"default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.environ["THROTTLE_CACHE_DIR"],
+    }}
+
 ALLOWED_HOSTS = _split_csv(os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1"))
 
 CSRF_TRUSTED_ORIGINS = _split_csv(
@@ -46,6 +56,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.health.ReadinessMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -78,12 +89,13 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-        )
-    }
+    db_config = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0,
+    )
+    # Supabase Transaction Pooler (PgBouncer) compatibility
+    db_config["OPTIONS"] = {"options": "-c client_min_messages=warning"}
+    DATABASES = {"default": db_config}
 else:
     DATABASES = {
         "default": {
@@ -159,11 +171,13 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_RATES": {
+        "spmb": os.environ.get("SPMB_THROTTLE_RATE", "5/hour"),
         "pesan": os.environ.get("PESAN_THROTTLE_RATE", "5/hour"),
     },
 }
 
 SIMPLE_JWT = {
+    "TOKEN_OBTAIN_SERIALIZER": "sekolah.serializers.StaffTokenSerializer",
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "AUTH_HEADER_TYPES": ("Bearer",),
